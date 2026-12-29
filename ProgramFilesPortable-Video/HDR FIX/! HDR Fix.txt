@@ -1,0 +1,44 @@
+HANDBRAKE:
+
+Looks a little better:
+
+Select a normal H265 (not 10 or 12)
+
+Filters:
+ColorSpace=Custom
+primaries=bt709:transfer=bt709:matrix=bt709:range=tv:tonemap=reinhard:desat=0
+
+
+
+-----------didn't work with VLC
+
+Apply the BT.709 Filter. Open the Filters tab, find the Color Space dropdown, and select BT.709. This tone-maps the high brightness and wide colors into standard SDR.
+
+
+====================================================================================HDR to SDR Dynamic Range Compression (De-DOLBY VISION)
+set up and run FFmpeg on Windows without touching your system PATH variables.
+
+Step 1: Download and Extract FFmpeg (Full Build)
+
+1. Go to the gyan.dev FFmpeg Builds Page https://www.gyan.dev/ffmpeg/builds/
+2. Scroll down to the release builds section and download ffmpeg-release-full.7z (make sure to get the full build, as the essentials build lacks libplacebo).
+3. Right-click ffmpeg-release-full.7z and extract it (using Windows 11's built-in extractor or 7-Zip).
+4. Open the extracted folder, open its bin subfolder, and copy ffmpeg.exe.
+5. Paste ffmpeg.exe directly into the exact same folder as your purple/green video file.
+
+Step 2: Convert Your Dolby Vision Video to Standard SDR
+
+1. Open the folder containing both ffmpeg.exe and your video file in Windows File Explorer.
+2. Click the File Explorer address bar at the top, type cmd, and press Enter to open Command Prompt directly inside that folder.
+3. Run this command (replace input.mkv with your actual video filename):bash
+ffmpeg.exe -init_hw_device vulkan -i "input.mkv" -vf "libplacebo=apply_dolbyvision=true:tonemapping=bt.2390:colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv:format=yuv420p" -c:v libx264 -crf 18 -c:a copy "output_sdr.mp4"
+
+
+Optional: Test a 15-Second Clip First
+
+To verify the colors look right before converting the whole video, run this test command instead (it converts 15 seconds starting at the 1-minute mark):
+bash
+ffmpeg.exe -init_hw_device vulkan -ss 00:01:00 -t 15 -i "input.mkv" -vf "libplacebo=apply_dolbyvision=true:tonemapping=bt.2390:colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv:format=yuv420p" -c:v libx264 -crf 18 -c:a copy "test_clip.mp4"
+Use code with caution.
+If you get any error messages when running the command, paste the exact terminal output and your GPU brand (NVIDIA, AMD, or Intel) so I can adjust the command for your hardware.
+
