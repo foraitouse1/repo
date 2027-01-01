@@ -17,26 +17,26 @@ if "%_Debug%"=="1" echo [DEBUG] Set _Preset=%_Preset%
 :: ==============================================================================
 
 set "_Root=%~dp0"
-if "%_Debug%"=="1" echo [DEBUG] Raw _Root=%_Root%
+if "%_Debug%"=="1" echo [DEBUG] Raw _Root="%_Root%"
 
 set "_Root=%_Root:~0,-1%"
-if "%_Debug%"=="1" echo [DEBUG] Trimmed _Root=%_Root%
+if "%_Debug%"=="1" echo [DEBUG] Trimmed _Root="%_Root%"
 
 set "_HBCliFolder=%_Root%\HandBrakeCLI"
-if "%_Debug%"=="1" echo [DEBUG] Set _HBCliFolder=%_HBCliFolder%
+if "%_Debug%"=="1" echo [DEBUG] Set _HBCliFolder="%_HBCliFolder%"
 
 set "_PresetFile=%_HBCliFolder%\%_Preset%"
-if "%_Debug%"=="1" echo [DEBUG] Set _PresetFile=%_PresetFile%
+if "%_Debug%"=="1" echo [DEBUG] Set _PresetFile="%_PresetFile%"
 
 set "_ProcessedFolder=%_Root%\Processed"
-if "%_Debug%"=="1" echo [DEBUG] Set _ProcessedFolder=%_ProcessedFolder%
+if "%_Debug%"=="1" echo [DEBUG] Set _ProcessedFolder="%_ProcessedFolder%"
 
 :: ==============================================================================
 :: SOURCE FOLDER RESOLUTION
 :: ==============================================================================
 
 set "_SourceFolder=%~1"
-if "%_Debug%"=="1" echo [DEBUG] Raw argument %%~1 -> _SourceFolder=%_SourceFolder%
+if "%_Debug%"=="1" echo [DEBUG] Raw argument %%~1 -> _SourceFolder="%_SourceFolder%"
 
 if "%_Debug%"=="1" echo [DEBUG] Checking if _SourceFolder is defined...
 if not defined _SourceFolder (
@@ -48,12 +48,12 @@ if not defined _SourceFolder (
     pause
     exit /b 1
 )
-if "%_Debug%"=="1" echo [DEBUG] _SourceFolder is defined: %_SourceFolder%
+if "%_Debug%"=="1" echo [DEBUG] _SourceFolder is defined: "%_SourceFolder%"
 
 :: Remove surrounding quotes if present
 
 set "_SourceFolder=%_SourceFolder:"=%"
-if "%_Debug%"=="1" echo [DEBUG] Stripped quotes from _SourceFolder=%_SourceFolder%
+if "%_Debug%"=="1" echo [DEBUG] Stripped quotes from _SourceFolder="%_SourceFolder%"
 
 if "%_Debug%"=="1" echo [DEBUG] Checking if source folder exists: "%_SourceFolder%\"
 if not exist "%_SourceFolder%\" (
@@ -74,8 +74,8 @@ for %%D in ("%_SourceFolder%") do (
     set "_SourceFolder=%%~fD"
     set "_SourceFolderName=%%~nxD"
 )
-if "%_Debug%"=="1" echo [DEBUG] Resolved _SourceFolder=%_SourceFolder%
-if "%_Debug%"=="1" echo [DEBUG] Resolved _SourceFolderName=%_SourceFolderName%
+if "%_Debug%"=="1" echo [DEBUG] Resolved _SourceFolder="%_SourceFolder%"
+if "%_Debug%"=="1" echo [DEBUG] Resolved _SourceFolderName="%_SourceFolderName%"
 
 :: ==============================================================================
 :: VALIDATION
@@ -110,20 +110,20 @@ if not exist "%_ProcessedFolder%\" (
     if "%_Debug%"=="1" echo [DEBUG] Creating _ProcessedFolder: "%_ProcessedFolder%"
     mkdir "%_ProcessedFolder%"
 )
-if "%_Debug%"=="1" echo [DEBUG] _ProcessedFolder ready: %_ProcessedFolder%
+if "%_Debug%"=="1" echo [DEBUG] _ProcessedFolder ready: "%_ProcessedFolder%"
 
 :: ==============================================================================
 :: PRESET NAME EXTRACTION
 :: ==============================================================================
 
 set "_PresetName="
-if "%_Debug%"=="1" echo [DEBUG] Cleared _PresetName=%_PresetName%
+if "%_Debug%"=="1" echo [DEBUG] Cleared _PresetName="%_PresetName%"
 
 if "%_Debug%"=="1" echo [DEBUG] Running PowerShell to extract PresetName from "%_PresetFile%"
 for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$j=Get-Content -Raw -LiteralPath $env:_PresetFile | ConvertFrom-Json; if ($j.PresetList -and $j.PresetList[0].PresetName) {$j.PresetList[0].PresetName} elseif ($j.PresetName) {$j.PresetName}"`) do (
     set "_PresetName=%%P"
 )
-if "%_Debug%"=="1" echo [DEBUG] Extracted _PresetName=%_PresetName%
+if "%_Debug%"=="1" echo [DEBUG] Extracted _PresetName="%_PresetName%"
 
 if "%_Debug%"=="1" echo [DEBUG] Checking if _PresetName is defined...
 if not defined _PresetName (
@@ -134,17 +134,17 @@ if not defined _PresetName (
     pause
     exit /b 1
 )
-if "%_Debug%"=="1" echo [DEBUG] _PresetName is defined: %_PresetName%
+if "%_Debug%"=="1" echo [DEBUG] _PresetName is defined: "%_PresetName%"
 
 :: ==============================================================================
 :: DESTINATION ROOT
 :: ==============================================================================
 
 set "_DestFolder=%_ProcessedFolder%\%_PresetName%"
-if "%_Debug%"=="1" echo [DEBUG] Set _DestFolder=%_DestFolder%
+if "%_Debug%"=="1" echo [DEBUG] Set _DestFolder="%_DestFolder%"
 
 set "_DestSourceFolder=%_DestFolder%\%_SourceFolderName%"
-if "%_Debug%"=="1" echo [DEBUG] Set _DestSourceFolder=%_DestSourceFolder%
+if "%_Debug%"=="1" echo [DEBUG] Set _DestSourceFolder="%_DestSourceFolder%"
 
 if "%_Debug%"=="1" echo [DEBUG] Checking if _DestSourceFolder exists: "%_DestSourceFolder%\"
 if not exist "%_DestSourceFolder%\" (
@@ -162,7 +162,7 @@ if not exist "%_DestSourceFolder%\" (
     pause
     exit /b 1
 )
-if "%_Debug%"=="1" echo [DEBUG] _DestSourceFolder ready: %_DestSourceFolder%
+if "%_Debug%"=="1" echo [DEBUG] _DestSourceFolder ready: "%_DestSourceFolder%"
 
 :: ==============================================================================
 :: INITIALIZE COUNTERS
@@ -187,9 +187,9 @@ if "%_Debug%"=="1" echo [DEBUG] Initialized _FoundAny=%_FoundAny%
 if "%_Debug%"=="1" echo [DEBUG] Displaying configuration banner.
 echo.
 echo ============================================================
-echo Source      : %_SourceFolder%
-echo Preset      : %_PresetName%
-echo Destination : %_DestSourceFolder%
+echo Source      : "%_SourceFolder%"
+echo Preset      : "%_PresetName%"
+echo Destination : "%_DestSourceFolder%"
 echo ============================================================
 echo.
 
@@ -199,7 +199,7 @@ echo.
 
 if "%_Debug%"=="1" echo [DEBUG] Starting recursive scan in "%_SourceFolder%"
 for /r "%_SourceFolder%" %%F in (*.mp4 *.mkv *.avi *.mov *.wmv *.flv *.webm *.m4v) do (
-    if "%_Debug%"=="1" echo [DEBUG] Enumerated candidate: %%~fF
+    if "%_Debug%"=="1" echo [DEBUG] Enumerated candidate: "%%~fF"
     if exist "%%~fF" (
         set "_FoundAny=1"
         if "%_Debug%"=="1" echo [DEBUG] File exists. Set _FoundAny=1. Calling :ProcessFile "%%~fF"
@@ -252,13 +252,13 @@ exit /b 0
 
 if "%_Debug%"=="1" echo [DEBUG] --- Entered :ProcessFile ---
 set "_InFile=%~1"
-if "%_Debug%"=="1" echo [DEBUG] Set _InFile=%_InFile%
+if "%_Debug%"=="1" echo [DEBUG] Set _InFile="%_InFile%"
 
 set "_FileDir=%~dp1"
-if "%_Debug%"=="1" echo [DEBUG] Set _FileDir=%_FileDir%
+if "%_Debug%"=="1" echo [DEBUG] Set _FileDir="%_FileDir%"
 
 set "_RelativeDir="
-if "%_Debug%"=="1" echo [DEBUG] Cleared _RelativeDir=%_RelativeDir%
+if "%_Debug%"=="1" echo [DEBUG] Cleared _RelativeDir="%_RelativeDir%"
 
 :: Calculate relative directory using PowerShell 5.1
 
@@ -266,7 +266,7 @@ if "%_Debug%"=="1" echo [DEBUG] Running PowerShell to calculate _RelativeDir...
 for /f "usebackq delims=" %%R in (`powershell -NoProfile -Command "$s=[IO.Path]::GetFullPath($env:_SourceFolder).TrimEnd('\')+'\'; $d=[IO.Path]::GetFullPath($env:_FileDir).TrimEnd('\'); if ($d.StartsWith($s,[StringComparison]::OrdinalIgnoreCase)) {$d.Substring($s.Length)}"`) do (
     set "_RelativeDir=%%R"
 )
-if "%_Debug%"=="1" echo [DEBUG] Calculated _RelativeDir=%_RelativeDir%
+if "%_Debug%"=="1" echo [DEBUG] Calculated _RelativeDir="%_RelativeDir%"
 
 :: Include the original dragged folder name
 
@@ -276,12 +276,12 @@ if defined _RelativeDir (
 ) else (
     set "_OutDir=%_DestSourceFolder%"
 )
-if "%_Debug%"=="1" echo [DEBUG] Set _OutDir=%_OutDir%
+if "%_Debug%"=="1" echo [DEBUG] Set _OutDir="%_OutDir%"
 
 :: Construct output filename
 
 set "_OutFile=%_OutDir%\%~n1.mp4"
-if "%_Debug%"=="1" echo [DEBUG] Set _OutFile=%_OutFile%
+if "%_Debug%"=="1" echo [DEBUG] Set _OutFile="%_OutFile%"
 
 :: Skip existing output
 
@@ -299,11 +299,11 @@ if not exist "%_OutDir%\" (
 
 if "%_Debug%"=="1" echo [DEBUG] Verifying _OutDir exists: "%_OutDir%\"
 if not exist "%_OutDir%\" goto :PF_DirError
-if "%_Debug%"=="1" echo [DEBUG] _OutDir ready: %_OutDir%
+if "%_Debug%"=="1" echo [DEBUG] _OutDir ready: "%_OutDir%"
 
 :: Encode
 
-echo [ENCODING] %~nx1
+echo [ENCODING] "%~nx1"
 if "%_Debug%"=="1" echo [DEBUG] Executing: "%_HBCliFolder%\HandBrakeCLI.exe" --preset-import-file "%_PresetFile%" -Z "%_PresetName%" -i "%_InFile%" -o "%_OutFile%"
 
 "%_HBCliFolder%\HandBrakeCLI.exe" ^
@@ -320,12 +320,12 @@ if not "%_LastError%"=="0" goto :PF_EncodeError
 set /a _ProcessedCount+=1
 if "%_Debug%"=="1" echo [DEBUG] Encode succeeded. Incremented _ProcessedCount=%_ProcessedCount%
 
-echo [DONE] %~nx1
+echo [DONE] "%~nx1"
 if "%_Debug%"=="1" echo [DEBUG] --- Exiting :ProcessFile with code 0 ---
 exit /b 0
 
 :PF_Skip
-echo [SKIP] %~nx1
+echo [SKIP] "%~nx1"
 set /a _SkippedCount+=1
 if "%_Debug%"=="1" echo [DEBUG] Output exists. Incremented _SkippedCount=%_SkippedCount%. Returning 0.
 exit /b 0
@@ -338,7 +338,7 @@ if "%_Debug%"=="1" echo [DEBUG] Failed to create _OutDir. Incremented _ErrorCoun
 exit /b 1
 
 :PF_EncodeError
-echo [ERROR] HandBrakeCLI failed: %~nx1
+echo [ERROR] HandBrakeCLI failed: "%~nx1"
 set /a _ErrorCount+=1
 if "%_Debug%"=="1" echo [DEBUG] Encode failed. Incremented _ErrorCount=%_ErrorCount%. Returning 1.
 exit /b 1
