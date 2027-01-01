@@ -48,9 +48,9 @@ if not defined _PayloadLine (
 
 more +%_PayloadLine% "%~f0" > "%_PsScript%"
 
-echo Source      : %_SourceFolder%
-echo Destination : %_DestSourceFolder%
-echo Temp        : %_TempRoot%
+echo Source      : "%_SourceFolder%"
+echo Destination : "%_DestSourceFolder%"
+echo Temp        : "%_TempRoot%"
 echo.
 
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%_PsScript%"
@@ -102,7 +102,7 @@ try {
         $json = & $ffp -v error -select_streams s -show_entries stream=index,codec_name:stream_tags=language -of json $f.FullName 2>$null
         if ($LASTEXITCODE -ne 0) { Write-Host '[ERROR] ffprobe failed'; $errors++; continue }
 
-        $tracks = @(($json | ConvertFrom-Json).streams)
+        $tracks = @((($json -join "`n") | ConvertFrom-Json).streams)
         if ($tracks.Count -eq 0) { Write-Host '[NO SUBTITLES]'; $noSubs++; continue }
 
         $rel = $f.DirectoryName.Substring($src.TrimEnd('\').Length).TrimStart('\')

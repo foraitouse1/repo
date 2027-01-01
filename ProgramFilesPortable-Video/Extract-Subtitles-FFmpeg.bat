@@ -127,8 +127,8 @@ echo.
 echo ============================================================
 echo CLOSED CAPTION / SUBTITLE EXTRACTION
 echo ============================================================
-echo Source      : %_SourceFolder%
-echo Destination : %_DestSourceFolder%
+echo Source      : "%_SourceFolder%"
+echo Destination : "%_DestSourceFolder%"
 echo ============================================================
 echo.
 
