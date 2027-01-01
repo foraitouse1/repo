@@ -1,18 +1,18 @@
 @echo off
+chcp 65001 >nul
 setlocal DisableDelayedExpansion
 
 REM ==========================================
-REM CONFIGURATION
+REM PORTABLE PATH RESOLUTION
 REM ==========================================
 
-REM Destination folder (can be on another drive)
-set "DESTINATION=C:\Peyman\Video"
+for %%R in ("%~dp0..") do set "_Root=%%~fR"
 
 REM ==========================================
-REM FFmpeg location (same folder as this BAT)
+REM FFmpeg location (ProgramFilesPortable-Video\FFmpeg\bin)
 REM ==========================================
 
-set "FFMPEG=%~dp0ffmpeg.exe"
+set "FFMPEG=%_Root%\FFmpeg\bin\ffmpeg.exe"
 
 if not exist "%FFMPEG%" (
     echo ERROR: FFmpeg not found:
@@ -32,12 +32,33 @@ if "%~1"=="" (
 )
 
 set "FOLDER=%~1"
+set "FOLDER=%FOLDER:"=%"
+
+if not exist "%FOLDER%\" (
+    echo ERROR: Source folder does not exist:
+    echo "%FOLDER%"
+    pause
+    exit /b 1
+)
+
+for %%D in ("%FOLDER%") do (
+    set "FOLDER=%%~fD"
+    set "_SourceFolderName=%%~nxD"
+)
+
+REM ==========================================
+REM CONFIGURATION
+REM ==========================================
+
+REM Destination folder (relative to ProgramFilesPortable-Video)
+set "DESTINATION=%_Root%\Processed\HDR FIX\%_SourceFolderName%"
 
 REM Create destination folder if necessary
 if not exist "%DESTINATION%\" mkdir "%DESTINATION%"
 
 if not exist "%DESTINATION%\" (
-    echo ERROR: Cannot create destination folder.
+    echo ERROR: Cannot create destination folder:
+    echo "%DESTINATION%"
     pause
     exit /b 1
 )
@@ -99,26 +120,29 @@ set "INPUT=%~1"
 set "OUTPUT=%DESTINATION%\%~n1.Converted.mp4"
 
 REM Skip if output already exists
-if exist "%OUTPUT%" (
-    echo SKIPPING: %~nx1 - output already exists
-    set /a SKIPPED+=1
-    exit /b
-)
+if exist "%OUTPUT%" goto :CV_Skip
 
 echo.
 echo ------------------------------------------
-echo Converting: %~nx1
+echo Converting: "%~nx1"
 echo ------------------------------------------
 
 "%FFMPEG%" -y -init_hw_device vulkan -i "%INPUT%" -vf "libplacebo=apply_dolbyvision=true:tonemapping=bt.2390:colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv:format=yuv420p" -c:v libx264 -crf 18 -c:a copy "%OUTPUT%"
 
-if errorlevel 1 (
-    echo FAILED: %~nx1
-    set /a FAILED+=1
-    if exist "%OUTPUT%" del "%OUTPUT%"
-) else (
-    echo SUCCESS: %~nx1
-    set /a SUCCESS+=1
-)
+set "_LastError=%ERRORLEVEL%"
+if not "%_LastError%"=="0" goto :CV_Fail
 
-exit /b
+echo SUCCESS: "%~nx1"
+set /a SUCCESS+=1
+exit /b 0
+
+:CV_Skip
+echo SKIPPING: "%~nx1" - output already exists
+set /a SKIPPED+=1
+exit /b 0
+
+:CV_Fail
+echo FAILED: "%~nx1"
+set /a FAILED+=1
+if exist "%OUTPUT%" del "%OUTPUT%"
+exit /b 1
